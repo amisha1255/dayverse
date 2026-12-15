@@ -1,0 +1,20 @@
+
+{
+  "name": "DAYVERSE - Your Personal Universe",
+  "short_name": "DAYVERSE",
+  "description": "Your personal study and productivity space.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#100d1c",
+  "theme_color": "#100d1c",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
