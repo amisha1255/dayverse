@@ -1,10 +1,9 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>DAYVERSE | Your Personal Universe</title>
+<title>DAYVERSE PRO | Your Personal Universe</title>
 
 <style>
 :root{
@@ -100,6 +99,13 @@ border-radius:14px;padding:12px 8px;font-size:12px;transition:.2s;
 .theme-option span{display:block;height:38px;border-radius:9px;margin-bottom:9px}
 .theme-option.selected{outline:2px solid var(--accent)}
 .theme-option small{display:block;color:var(--muted);margin-top:4px}
+.search-results{max-height:340px;overflow:auto}
+.priority{font-size:10px;border:1px solid var(--line);border-radius:20px;padding:4px 8px;color:var(--pink)}
+.faq{padding:13px 0;border-bottom:1px solid var(--line)}
+.faq:last-child{border:0}
+.mission{background:linear-gradient(120deg,color-mix(in srgb,var(--accent) 18%,transparent),color-mix(in srgb,var(--pink) 13%,transparent));border:1px solid var(--line);border-radius:15px;padding:16px}
+.streak-number{font-size:34px;font-weight:900;color:var(--accent)}
+.streak-chip{font-size:11px;color:var(--muted);margin-top:5px}
 @media(max-width:850px){
 .sidebar{width:68px;padding:12px 5px}
 .logo{font-size:12px;letter-spacing:0}
@@ -140,6 +146,7 @@ main{margin:0;padding:13px}
 <button class="nav" onclick="go('wellness',this)"><span>☼</span><span class="word">Me Time</span></button>
 <button class="nav" onclick="go('progress',this)"><span>★</span><span class="word">My Journey</span></button>
 <button class="nav" onclick="go('settings',this)"><span>⚙</span><span class="word">Settings</span></button>
+<button class="nav" onclick="go('help',this)"><span>?</span><span class="word">Help & Feedback</span></button>
 </aside>
 
 <main>
@@ -173,6 +180,7 @@ main{margin:0;padding:13px}
 <button class="btn" onclick="go('ideas')">Write an idea</button>
 <button class="btn" onclick="go('journal')">Journal</button>
 </div>
+<div class="card"><h3>✦ Daily mission</h3><div class="mission"><p id="missionText">Choose one small win for today.</p><button class="btn primary" onclick="completeMission()">Complete mission · +5 XP</button><button class="btn" onclick="newMission()">New mission</button><p class="small" id="missionStatus">A little progress counts.</p></div></div>
 </div>
 </section>
 
@@ -184,10 +192,11 @@ main{margin:0;padding:13px}
 <label>Due date</label><input type="date" id="taskDate">
 <label>Category</label>
 <select id="taskCategory"><option>Study</option><option>Personal</option><option>School</option><option>Creative</option><option>Other</option></select>
+<label>Priority</label><select id="taskPriority"><option>Normal</option><option>High</option><option>Low</option></select>
 <button class="btn primary">+ Add task</button>
 </form>
 </div>
-<div class="card"><h3>My tasks</h3><div id="taskList"></div></div>
+<div class="card"><h3>My tasks</h3><input id="taskSearch" placeholder="Search your tasks..." oninput="renderTasks()"><select id="taskFilter" onchange="renderTasks()"><option value="all">All tasks</option><option value="pending">Pending only</option><option value="done">Completed only</option></select><div id="taskList"></div></div>
 </section>
 
 <section class="page" id="study">
@@ -235,7 +244,11 @@ main{margin:0;padding:13px}
 <div class="card"><h3>Plant a habit</h3>
 <form id="habitForm"><input id="habitName" placeholder="e.g. Read 15 minutes" required><button class="btn primary">+ Add habit</button></form>
 </div>
-<div class="card"><h3>Today's habits</h3><div id="habitList"></div></div>
+<div class="grid">
+<div class="card"><div class="label">YOUR CURRENT DAILY STREAK</div><div class="streak-number" id="dailyStreak">0 days 🔥</div><p class="muted" id="streakMessage">Complete a habit to start your streak.</p></div>
+<div class="card"><div class="label">YOUR BEST DAILY STREAK</div><div class="streak-number" id="bestStreak">0 days</div><p class="muted">Your personal consistency record.</p></div>
+</div>
+<div class="card"><h3>Today's habits & streaks</h3><p class="muted">Mark a habit done each day to build its streak. Missing a day resets the current streak, not your best record.</p><div id="habitList"></div></div>
 </section>
 
 <section class="page" id="journal">
@@ -293,7 +306,6 @@ main{margin:0;padding:13px}
 </div>
 <div class="card"><h3>My important dates</h3><div id="eventList"></div></div>
 </section>
-
 <section class="page" id="wellness">
 <div class="hero"><small>PAUSE. RESET. BEGIN AGAIN.</small><h1>Me Time.</h1><p>Little reminders to make room for yourself.</p></div>
 <div class="grid">
@@ -355,6 +367,20 @@ main{margin:0;padding:13px}
 </div>
 </section>
 
+<section class="page" id="help">
+<div class="hero"><small>YOUR DAYVERSE GUIDE</small><h1>Help & Feedback.</h1><p>Find your way around your personal universe.</p></div>
+<div class="card"><h3>⌕ Search everything</h3><p class="muted">Search tasks, journal entries, ideas, flashcards and important dates saved in this browser.</p><input id="globalSearch" placeholder="Try searching for a subject, idea or event..." oninput="searchEverything()"><div id="searchResults" class="search-results"><div class="empty">Your search results will appear here.</div></div></div>
+<div class="card"><h3>Frequently asked questions</h3>
+<div class="faq"><b>Where is my information saved?</b><p class="muted">Your information is stored in this browser on this device. It is not automatically synced to another device.</p></div>
+<div class="faq"><b>How do I protect my information?</b><p class="muted">Open Settings and download a backup regularly. Keep the backup file somewhere safe.</p></div>
+<div class="faq"><b>How do I change the look?</b><p class="muted">Open Settings and select any of the 18 available themes.</p></div>
+<div class="faq"><b>Can I use DAYVERSE offline?</b><p class="muted">After the page has loaded, most features work offline in the same browser. Your browser must keep local site data enabled.</p></div>
+<div class="faq"><b>Will feedback automatically reach the creator?</b><p class="muted">Not yet. DAYVERSE currently has no feedback server or support email connected.</p></div>
+</div>
+<div class="card"><h3>✉ Feedback Studio</h3><p class="muted">Tell us what you liked or what could be improved. This form does not send anything automatically; it prepares text you can copy.</p><label>Feedback type</label><select id="feedbackType"><option>Suggestion</option><option>Bug report</option><option>Feature request</option><option>Something I love</option></select><label>Your message</label><textarea id="feedbackMessage" placeholder="Write your feedback here..." maxlength="1200"></textarea><button class="btn primary" onclick="copyFeedback()">Copy feedback</button><p id="feedbackStatus" class="small" aria-live="polite"></p></div>
+<div class="card"><h3>Need a fresh start?</h3><p class="muted">You can change your theme, update your display name or manage backups in Settings.</p><button class="btn" onclick="go('settings')">Open Settings →</button></div>
+</section>
+
 </main>
 
 <script>
@@ -385,7 +411,7 @@ const themes=[
 const defaults={
 tasks:[],habits:[],schedule:[],exams:[],
 journal:[],ideas:[],cards:[],events:[],
-xp:0,sessions:0,name:'Explorer',
+xp:0,sessions:0,name:'Explorer',activityDays:[],
 accent:'#b99aff',pink:'#f3b9df',
 bg:'#100d1c',panel:'#1e1930',moods:[]
 };
@@ -394,9 +420,12 @@ let data={...defaults};
 try{
 data={...defaults,...JSON.parse(localStorage.getItem('dayverse_v2')||'{}')};
 }catch(e){}
-['tasks','habits','schedule','exams','journal','ideas','cards','events','moods'].forEach(k=>{
+['tasks','habits','schedule','exams','journal','ideas','cards','events','moods','activityDays'].forEach(k=>{
 if(!Array.isArray(data[k]))data[k]=[];
 });
+if(!data.activityDays.length){
+data.activityDays=[...new Set(data.habits.flatMap(h=>Array.isArray(h.history)?h.history:(h.last?[h.last]:[])))];
+}
 
 function save(){
 localStorage.setItem('dayverse_v2',JSON.stringify(data));
@@ -407,6 +436,29 @@ function esc(s){
 return String(s??'').replace(/[&<>"']/g,c=>({
 '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
 }[c]));
+}
+
+function dateShift(iso,days){
+const d=new Date(iso+'T12:00:00');
+d.setDate(d.getDate()+days);
+return d.toLocaleDateString('en-CA');
+}
+function streakCount(days){
+const set=new Set((days||[]).filter(Boolean));
+let cursor=set.has(today())?today():dateShift(today(),-1);
+if(!set.has(cursor))return 0;
+let count=0;
+while(set.has(cursor)&&count<500){count++;cursor=dateShift(cursor,-1);}
+return count;
+}
+function longestStreak(days){
+const sorted=[...new Set(days||[])].filter(Boolean).sort();
+let best=0,current=0,previous='';
+for(const day of sorted){
+current=previous&&day===dateShift(previous,1)?current+1:1;
+best=Math.max(best,current);previous=day;
+}
+return best;
 }
 
 function go(id,button){
@@ -423,12 +475,67 @@ const names={
 home:'Your Dashboard',tasks:'My Planner',study:'Study Studio',
 focus:'Focus Room',habits:'Habit Garden',journal:'Daily Journal',
 ideas:'Idea Vault',cards:'Flashcards',events:'Important Dates',
-wellness:'Me Time',progress:'My Journey',settings:'Settings'
+wellness:'Me Time',progress:'My Journey',settings:'Settings',help:'Help & Feedback'
 };
 $('pageTitle').textContent=names[id];
 }
 
 function award(n){data.xp+=n;}
+
+function renderTasks(){
+const q=($('taskSearch')?.value||'').toLowerCase().trim();
+const filter=$('taskFilter')?.value||'all';
+const matches=data.tasks.map((t,i)=>({...t,_index:i})).filter(t=>{
+const text=(t.name+' '+(t.category||'')+' '+(t.priority||'')).toLowerCase();
+return text.includes(q)&&(filter==='all'||(filter==='pending'&&!t.done)||(filter==='done'&&t.done));
+});
+$('taskList').innerHTML=matches.map(t=>
+`<div class="item ${t.done?'done':''}"><div><b>${esc(t.name)}</b><div class="small">${esc(t.category)} · ${esc(t.date||'No due date')} · <span class="priority">${esc(t.priority||'Normal')} priority</span></div></div><div><button class="btn" onclick="toggleTask(${t._index})">${t.done?'Undo':'✓ Done'}</button><button class="btn delete" onclick="remove('tasks',${t._index})">×</button></div></div>`
+).join('')||'<div class="empty">No matching tasks. Try another search or filter.</div>';
+}
+
+const missions=[
+'Finish one small task you have been postponing.',
+'Revise one topic for 15 minutes.',
+'Organise your desk or study space.',
+'Write down one new idea.',
+'Read a few pages of a book.',
+'Plan the three most important things for tomorrow.',
+'Take a short screen break and stretch gently.'
+];
+function newMission(){
+$('missionText').textContent=missions[Math.floor(Math.random()*missions.length)];
+$('missionStatus').textContent='Your next small win is waiting.';
+}
+function completeMission(){
+if(data.lastMission===today()){$('missionStatus').textContent='You have already claimed today’s mission reward.';return;}
+data.lastMission=today();award(5);save();$('missionStatus').textContent='Mission complete! +5 XP added to your journey.';
+}
+
+function searchEverything(){
+const q=$('globalSearch').value.trim().toLowerCase();
+const root=$('searchResults');
+if(!q){root.innerHTML='<div class="empty">Type something to search your saved content.</div>';return;}
+const groups=[
+{label:'Tasks',page:'tasks',items:data.tasks.map(x=>({title:x.name,detail:x.category||'Task'}))},
+{label:'Ideas',page:'ideas',items:data.ideas.map(x=>({title:x.title,detail:x.text}))},
+{label:'Journal',page:'journal',items:data.journal.map(x=>({title:x.title,detail:x.text}))},
+{label:'Flashcards',page:'cards',items:data.cards.map(x=>({title:x.q,detail:x.a}))},
+{label:'Important dates',page:'events',items:data.events.map(x=>({title:x.name,detail:x.date}))}
+];
+const found=[];
+groups.forEach(g=>g.items.forEach(x=>{if((String(x.title||'')+' '+String(x.detail||'')).toLowerCase().includes(q))found.push({...x,label:g.label,page:g.page});}));
+root.innerHTML=found.length?found.slice(0,30).map(x=>`<button class="item" style="width:100%;text-align:left;color:var(--text);background:#ffffff09" onclick="go('${x.page}')"><span><b>${esc(x.title)}</b><span class="small" style="display:block">${esc(x.label)} · ${esc(x.detail).slice(0,110)}</span></span><span>→</span></button>`).join(''):'<div class="empty">No results found.</div>';
+}
+
+async function copyFeedback(){
+const type=$('feedbackType').value;
+const message=$('feedbackMessage').value.trim();
+if(!message){$('feedbackStatus').textContent='Please write a message first.';return;}
+const text='DAYVERSE Feedback\nType: '+type+'\nMessage: '+message;
+try{await navigator.clipboard.writeText(text);$('feedbackStatus').textContent='Copied! You can paste this message when a support channel is available.';}
+catch(e){$('feedbackStatus').textContent='Clipboard access is unavailable here. Select and copy your message manually: '+text;}
+}
 
 function remove(type,i){
 if(confirm('Delete this item?')){
@@ -459,13 +566,7 @@ $('homeTasks').innerHTML=data.tasks.filter(t=>!t.done).slice(0,4).map(t=>
 `<div class="item">${esc(t.name)}</div>`
 ).join('')||'<div class="empty">Nothing pending!</div>';
 
-$('taskList').innerHTML=data.tasks.map((t,i)=>
-`<div class="item ${t.done?'done':''}">
-<div><b>${esc(t.name)}</b><div class="small">${esc(t.category)} · ${esc(t.date||'No due date')}</div></div>
-<div><button class="btn" onclick="toggleTask(${i})">${t.done?'Undo':'✓ Done'}</button>
-<button class="btn delete" onclick="remove('tasks',${i})">×</button></div>
-</div>`
-).join('')||'<div class="empty">Add your first task above.</div>';
+renderTasks();
 
 $('scheduleList').innerHTML=data.schedule.map((s,i)=>
 `<div class="item">${esc(s.day)} · ${esc(s.time)} · ${esc(s.subject)}
@@ -477,12 +578,19 @@ $('examList').innerHTML=data.exams.map((x,i)=>
 <button class="btn delete" onclick="remove('exams',${i})">×</button></div>`
 ).join('');
 
-$('habitList').innerHTML=data.habits.map((h,i)=>
-`<div class="item"><span>${esc(h.name)}</span><div>
-<button class="btn" onclick="checkHabit(${i})">${h.last===today()?'✓ Done':'Mark done'}</button>
+const daily=streakCount(data.activityDays);
+$('dailyStreak').textContent=daily+' day'+(daily===1?'':'s')+' 🔥';
+$('bestStreak').textContent=longestStreak(data.activityDays)+' days';
+$('streakMessage').textContent=daily?'Keep your rhythm going — one small habit at a time.':'Complete a habit today to start your streak.';
+$('habitList').innerHTML=data.habits.map((h,i)=>{
+if(!Array.isArray(h.history))h.history=h.last?[h.last]:[];
+const current=streakCount(h.history);
+const best=longestStreak(h.history);
+return `<div class="item"><div><b>${esc(h.name)}</b><div class="streak-chip">🔥 ${current} day streak · Best: ${best} days</div></div><div>
+<button class="btn" onclick="checkHabit(${i})">${h.history.includes(today())?'✓ Done today':'Mark done'}</button>
 <button class="btn delete" onclick="remove('habits',${i})">×</button>
-</div></div>`
-).join('')||'<div class="empty">Plant your first habit!</div>';
+</div></div>`;
+}).join('')||'<div class="empty">Plant your first habit!</div>';
 
 $('journalList').innerHTML=data.journal.map((n,i)=>
 `<div class="card"><h3>${esc(n.title)}</h3><p>${esc(n.text)}</p>
@@ -508,7 +616,7 @@ $('homeEvents').innerHTML=data.events.slice(0,3).map(x=>
 $('cardList').innerHTML=data.cards.map((c,i)=>
 `<div class="item">${esc(c.q)}
 <button class="btn delete" onclick="remove('cards',${i})">×</button></div>`
-).join('');
+                                       ).join('');
 
 $('userName').value=data.name||'Explorer';
 $('welcome').textContent='Welcome, '+(data.name||'Explorer')+'.';
@@ -543,6 +651,7 @@ data.tasks.push({
 name:$('taskName').value.trim(),
 date:$('taskDate').value,
 category:$('taskCategory').value,
+priority:$('taskPriority').value,
 done:false
 });
 e.target.reset();save();
@@ -566,14 +675,23 @@ e.target.reset();save();
 
 $('habitForm').onsubmit=e=>{
 e.preventDefault();
-data.habits.push({name:$('habitName').value.trim(),last:''});
+data.habits.push({name:$('habitName').value.trim(),last:'',history:[]});
 e.target.reset();save();
 };
 
 function checkHabit(i){
-if(data.habits[i].last!==today()){
-data.habits[i].last=today();award(5);
-}else data.habits[i].last='';
+const h=data.habits[i];
+if(!Array.isArray(h.history))h.history=h.last?[h.last]:[];
+if(!h.history.includes(today())){
+h.history.push(today());h.last=today();
+if(!data.activityDays.includes(today()))data.activityDays.push(today());
+award(5);
+}else{
+h.history=h.history.filter(day=>day!==today());
+h.last=h.history.length?h.history[h.history.length-1]:'';
+if(!data.habits.some((habit,index)=>index!==i&&Array.isArray(habit.history)&&habit.history.includes(today())))
+data.activityDays=data.activityDays.filter(day=>day!==today());
+}
 save();
 }
 
@@ -787,6 +905,7 @@ updateClock();
 
 applyTheme(data.accent,data.pink,data.bg,data.panel);
 render();
+newMission();
 showTimer();
 </script>
 </body>
